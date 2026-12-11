@@ -8,6 +8,8 @@ A live viewer for your own RTSP camera, or a spare phone used as one, built for 
 
 <b>Visual alarms</b> — the screen pulses red when sound or movement passes a level you set. Each alarm has its own switch and sensitivity.
 
+<b>A quiet alarm tone</b> — with the speaker muted, an alarm can also make a soft sound: a chirp, a chime or a water drop. Off until you pick one.
+
 <b>Liveness</b> — a clock that only advances while frames are actually arriving, and a red badge the moment they stop.
 
 <b>A spare phone as the camera</b> — for travelling: camera mode turns a second Android phone into the camera, found on the same Wi-Fi or reached over a VPN. From the watching phone you can switch between its back and selfie camera and turn on its torch, or use its screen as a light.

@@ -127,6 +127,11 @@ public class MainActivity extends Activity {
     private android.widget.ImageView soundIcon, motionIcon;
     private long soundAlarmAt = -ALARM_ICON_MS, motionAlarmAt = -ALARM_ICON_MS;
     private final Runnable alarmIconsTick = this::updateAlarmIcons;
+    // A quiet sound with each flash while the speaker is muted (unmuted, the room itself is heard).
+    // Off unless chosen; remembered.
+    private int tone = AlarmTone.OFF;
+    private final AlarmTone alarmTone = new AlarmTone();
+    private final TextView[] toneChips = new TextView[AlarmTone.NAMES.length];
     // Remote control of a phone in camera mode: only offered once the camera has said it is one.
     private android.widget.ImageView phoneButton;
     private android.widget.LinearLayout phonePanel;
@@ -211,6 +216,8 @@ public class MainActivity extends Activity {
             motionAlarm = getSharedPreferences("acam", 0).getInt("motionAlarm", motionAlarm);
             soundOn = getSharedPreferences("acam", 0).getBoolean("soundOn", true);
             motionOn = getSharedPreferences("acam", 0).getBoolean("motionOn", true);
+            tone = Math.max(0, Math.min(AlarmTone.NAMES.length - 1,
+                    getSharedPreferences("acam", 0).getInt("alarmTone", AlarmTone.OFF)));
         } catch (RuntimeException ignored) { }
         picker = new android.widget.LinearLayout(this);
         picker.setOrientation(android.widget.LinearLayout.HORIZONTAL);
@@ -333,6 +340,7 @@ public class MainActivity extends Activity {
             if (!peaking) motion.reset(); // analysis starts / stops
             updateAlarms();
         });
+        toneRow();
         android.widget.LinearLayout.LayoutParams tunerLp = new android.widget.LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tunerLp.setMargins(0, (int) (8 * dp), 0, 0);
@@ -476,6 +484,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(alarmIconsTick);
         alarmIcons.setVisibility(View.GONE); // nothing will take it down while stopped
         flashAnim.cancel();
+        alarmTone.release();
         releasePlayer();
     }
 
@@ -759,6 +768,58 @@ public class MainActivity extends Activity {
         updateAlarmIcons();
         if (flashAnim.isRunning() || now < flashQuietUntil) return;
         flashAnim.start();
+        if (muted) alarmTone.play(tone);
+    }
+
+    /** The last row of the drop-down: which sound, if any, an alarm makes while the speaker is muted. */
+    private void toneRow() {
+        float dp = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView name = new TextView(this);
+        name.setText("Muted tone");
+        name.setTextColor(0xCCFFFFFF);
+        name.setTextSize(12);
+        name.setPadding((int) (8 * dp), (int) (4 * dp), (int) (8 * dp), (int) (4 * dp));
+        android.widget.LinearLayout.LayoutParams nlp = new android.widget.LinearLayout.LayoutParams(
+                (int) (88 * dp), ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.setMargins(0, (int) (3 * dp), (int) (4 * dp), (int) (3 * dp));
+        row.addView(name, nlp);
+        for (int i = 0; i < toneChips.length; i++) {
+            final int choice = i;
+            TextView chip = new TextView(this);
+            chip.setText(AlarmTone.NAMES[i]);
+            chip.setTextSize(12);
+            chip.setSingleLine(true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding((int) (4 * dp), (int) (4 * dp), (int) (4 * dp), (int) (4 * dp));
+            chip.setOnClickListener(v -> {
+                tone = choice;
+                try {
+                    getSharedPreferences("acam", 0).edit().putInt("alarmTone", tone).apply();
+                } catch (RuntimeException ignored) { }
+                styleTones();
+                alarmTone.play(tone); // hear what was picked, muted or not
+            });
+            android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            clp.setMargins(i == 0 ? 0 : (int) (4 * dp), (int) (3 * dp), 0, (int) (3 * dp));
+            row.addView(chip, clp);
+            toneChips[i] = chip;
+        }
+        tuner.addView(row);
+        styleTones();
+    }
+
+    private void styleTones() {
+        for (int i = 0; i < toneChips.length; i++) {
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(i == tone ? 0xCC1E88E5 : 0x33FFFFFF);
+            bg.setCornerRadius(10 * getResources().getDisplayMetrics().density);
+            toneChips[i].setBackground(bg);
+            toneChips[i].setTextColor(i == tone ? Color.WHITE : 0xCCFFFFFF);
+        }
     }
 
     private void updateAlarmIcons() {
