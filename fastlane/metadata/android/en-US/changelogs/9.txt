@@ -1,0 +1,1 @@
+The alarm tone now plays on every alarm, whether the camera's sound is on or muted; before, it only played while muted. Its row in the drop-down is now called "Alarm tone".

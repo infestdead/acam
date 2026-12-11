@@ -8,7 +8,7 @@ A live viewer for your own RTSP camera, or a spare phone used as one, built for 
 
 <b>Visual alarms</b> — the screen pulses red when sound or movement passes a level you set. Each alarm has its own switch and sensitivity.
 
-<b>A quiet alarm tone</b> — with the speaker muted, an alarm can also make a soft sound: a chirp, a chime or a water drop. Off until you pick one.
+<b>A quiet alarm tone</b> — an alarm can also make a soft sound: a chirp, a chime or a water drop. It plays whether the camera's sound is on or muted. Off until you pick one.
 
 <b>Liveness</b> — a clock that only advances while frames are actually arriving, and a red badge the moment they stop.
 

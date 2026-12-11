@@ -18,9 +18,9 @@ picture really live?*
 - **Visual alarms.** The edges of the screen pulse red when sound or movement passes a level
   you set, and an icon shows which alarm went off. Each alarm has its own switch and its own
   sensitivity, and its limit is drawn on the graph while you adjust it.
-- **A quiet alarm tone.** With the speaker muted, an alarm can also make a soft sound: a bird's
-  chirp, a chime or a water drop. Off until you pick one, at the bottom of the drop-down; the
-  volume keys set how loud it is.
+- **A quiet alarm tone.** An alarm can also make a soft sound: a bird's chirp, a chime or a
+  water drop. It plays whether the camera's sound is on or muted. Off until you pick one, at the
+  bottom of the drop-down; the volume keys set how loud it is.
 - **Liveness you can trust.** A clock that only advances while frames are actually arriving,
   and a red badge the moment they stop. A frozen picture never looks like a calm one.
 - **Low latency, pinch to zoom, several cameras.**

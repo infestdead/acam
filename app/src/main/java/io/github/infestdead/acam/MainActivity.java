@@ -127,8 +127,8 @@ public class MainActivity extends Activity {
     private android.widget.ImageView soundIcon, motionIcon;
     private long soundAlarmAt = -ALARM_ICON_MS, motionAlarmAt = -ALARM_ICON_MS;
     private final Runnable alarmIconsTick = this::updateAlarmIcons;
-    // A quiet sound with each flash while the speaker is muted (unmuted, the room itself is heard).
-    // Off unless chosen; remembered.
+    // A quiet sound with each flash, whether or not the camera's own sound is playing: the two are
+    // separate. Off unless chosen; remembered.
     private int tone = AlarmTone.OFF;
     private final AlarmTone alarmTone = new AlarmTone();
     private final TextView[] toneChips = new TextView[AlarmTone.NAMES.length];
@@ -768,17 +768,17 @@ public class MainActivity extends Activity {
         updateAlarmIcons();
         if (flashAnim.isRunning() || now < flashQuietUntil) return;
         flashAnim.start();
-        if (muted) alarmTone.play(tone);
+        alarmTone.play(tone);
     }
 
-    /** The last row of the drop-down: which sound, if any, an alarm makes while the speaker is muted. */
+    /** The last row of the drop-down: which sound, if any, an alarm makes. */
     private void toneRow() {
         float dp = getResources().getDisplayMetrics().density;
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         TextView name = new TextView(this);
-        name.setText("Muted tone");
+        name.setText("Alarm tone");
         name.setTextColor(0xCCFFFFFF);
         name.setTextSize(12);
         name.setPadding((int) (8 * dp), (int) (4 * dp), (int) (8 * dp), (int) (4 * dp));
@@ -800,7 +800,7 @@ public class MainActivity extends Activity {
                     getSharedPreferences("acam", 0).edit().putInt("alarmTone", tone).apply();
                 } catch (RuntimeException ignored) { }
                 styleTones();
-                alarmTone.play(tone); // hear what was picked, muted or not
+                alarmTone.play(tone); // hear what was picked
             });
             android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

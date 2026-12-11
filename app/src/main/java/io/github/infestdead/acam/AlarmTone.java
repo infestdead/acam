@@ -5,9 +5,9 @@ import android.media.AudioFormat;
 import android.media.AudioTrack;
 
 /**
- * The quiet sounds an alarm can make while the camera's own sound is muted. They are worked out
- * here rather than shipped as recordings: each is a second or less of a few sine notes. Played as
- * media, so the volume keys set how loud they are.
+ * The quiet sounds an alarm can make, on top of the camera's own sound or without it. They are
+ * worked out here rather than shipped as recordings: each is a second or less of a few sine notes.
+ * Played as media, so the volume keys set how loud they are.
  */
 final class AlarmTone {
     static final int OFF = 0, CHIRP = 1, CHIME = 2, DROP = 3;
